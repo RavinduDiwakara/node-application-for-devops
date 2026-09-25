@@ -28,6 +28,17 @@ app.use("/api/products", (req, res) => {
 app.use(errorHandler);
 
 //listen to the server
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server is running on port: ${port}`);
 });
+
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`\n❌ Error: Port ${port} is already in use by another process.`);
+    console.error(`To free port ${port} on Windows PowerShell, run:`);
+    console.error(`Stop-Process -Id (Get-NetTCPConnection -LocalPort ${port}).OwningProcess -Force\n`);
+  } else {
+    console.error("Server error:", err);
+  }
+});
+
